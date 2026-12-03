@@ -23,7 +23,7 @@ class Libssh2Conan(ConanFile):
         "with_zlib": [True, False],
         "enable_crypt_none": [True, False],
         "enable_mac_none": [True, False],
-        "crypto_backend": ["openssl", "mbedtls"],
+        "crypto_backend": ["openssl", "mbedtls", "libressl"],
         "enable_debug_logging": [True, False],
     }
     default_options = {
@@ -53,6 +53,9 @@ class Libssh2Conan(ConanFile):
             tc.cache_variables["OPENSSL_ROOT_DIR"] = self.dependencies["openssl"].package_folder.replace("\\", "/")
         elif self.options.crypto_backend == "mbedtls":
             tc.cache_variables["CRYPTO_BACKEND"] = "mbedTLS"
+        elif self.options.crypto_backend == "libressl":
+            tc.cache_variables["CRYPTO_BACKEND"] = "OpenSSL"
+            tc.cache_variables["OPENSSL_ROOT_DIR"] = self.dependencies["libressl"].package_folder.replace("\\", "/")
         tc.cache_variables["BUILD_EXAMPLES"] = False
         tc.cache_variables['BUILD_TESTING'] = not self.conf.get("tools.build:skip_test", default=True, check_type=bool)
         tc.cache_variables["BUILD_STATIC_LIBS"] = not self.options.shared
@@ -86,6 +89,8 @@ class Libssh2Conan(ConanFile):
             self.requires("openssl/[>=1.1 <4]")
         elif self.options.crypto_backend == "mbedtls":
             self.requires("mbedtls/3.5.0")
+        elif self.options.crypto_backend == "libressl":
+            self.requires("libressl/[>=3.5]")
 
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.20]")
@@ -128,3 +133,5 @@ class Libssh2Conan(ConanFile):
             self.cpp_info.components["_libssh2"].requires.append("openssl::openssl")
         elif self.options.crypto_backend == "mbedtls":
             self.cpp_info.components["_libssh2"].requires.append("mbedtls::mbedtls")
+        elif self.options.crypto_backend == "libressl":
+            self.cpp_info.components["_libssh2"].requires.append("libressl::libressl")
